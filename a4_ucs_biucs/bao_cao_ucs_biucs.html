@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo UCS → Bi-UCS</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, "Segoe UI", Helvetica, sans-serif; color: #1f2937; background: #fff;
+       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; padding: 8mm 9.5mm 6mm; overflow: hidden; position: relative;
+        page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.hdr { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #111827;
+       padding-bottom: 6px; }
+.hdr h1 { margin: 0; font-size: 19.5px; letter-spacing: .3px; color: #111827; }
+.hdr .sub { font-size: 10.3px; color: #6b7280; margin-top: 3px; }
+.hdr .legend { font-size: 8.3px; color: #6b7280; text-align: right; max-width: 290px; line-height: 1.45; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 9px; padding: 9px 11px; }
+.problem { display: flex; gap: 13px; background: #f9fafb; margin-top: 10px; }
+.problem p { margin: 0 0 6px; font-size: 10.1px; line-height: 1.5; }
+.callout { border-left: 4px solid #f97316; background: #fff7ed; padding: 5px 9px; font-size: 10px; line-height: 1.5; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.algo { border-top: 4px solid; padding-top: 7px; color: #1f2937; }
+.bt-teal { border-top-color: #0d9488; } .bt-indigo { border-top-color: #4f46e5; }
+.algo h2 { margin: 0 0 5px; font-size: 15.5px; }
+.formula { font-family: Consolas, "Courier New", monospace; font-size: 10px; border: 1.5px solid; border-radius: 5px;
+           padding: 4px 8px; font-weight: 700; }
+.struct { font-size: 8.6px; color: #6b7280; font-style: italic; margin: 3px 0 4px; }
+.fig { display: flex; justify-content: center; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 4px;
+       padding: 2px; }
+.figcap { font-size: 7.9px; color: #6b7280; margin: 3px 0 5px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+.tile { border: 1px solid #e5e7eb; border-left: 4px solid; border-radius: 5px; padding: 3px 7px; display: flex;
+        align-items: baseline; gap: 5px; }
+.tile b { font-size: 18px; } .tile span { font-size: 8.4px; color: #4b5563; }
+.desc { font-size: 9.6px; line-height: 1.5; margin: 6px 0 4px; }
+.tag { display: inline-block; font-size: 8.1px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin: 1px 2px 1px 0; }
+.tag.g { background: #dcfce7; color: #15803d; } .tag.r { background: #fee2e2; color: #b91c1c; }
+.use { border-top: 1px dashed #d1d5db; padding-top: 4px; font-size: 9.3px; }
+.teal { color: #0d9488; border-color: #0d9488; } .indigo { color: #4f46e5; border-color: #4f46e5; }
+.formula.teal { background: #f0fdfa; color: #111827; } .formula.indigo { background: #eef2ff; color: #111827; }
+h3 { margin: 0 0 6px; font-size: 12.6px; color: #111827; }
+table { border-collapse: collapse; width: 100%; font-size: 9.2px; }
+th { background: #f3f4f6; text-align: left; padding: 3.5px 6px; border: 1px solid #e5e7eb; }
+td { padding: 3px 6px; border: 1px solid #e5e7eb; }
+td.num, th.num { text-align: center; }
+td.good, td.bad, td.tie { text-align: center; }
+td.good b { color: #15803d; } td.bad b { color: #b91c1c; } td.tie b { color: #6b7280; }
+.muted { color: #6b7280; font-weight: 400; font-size: 8px; }
+ul { margin: 5px 0 0; padding-left: 15px; font-size: 9.1px; line-height: 1.45; }
+.chips { margin: 4px 0 5px; }
+.chip { display: inline-block; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-weight: 700;
+        font-size: 9px; padding: 3px 8px; border-radius: 4px; margin-right: 5px; }
+.foot { font-size: 7.8px; color: #6b7280; text-align: center; margin-top: 5px; line-height: 1.4; }
+.a4 .cols, .a4 .problem { margin-top: 8px; }
+.small { font-size: 8.6px; color: #6b7280; line-height: 1.45; }
+
+.rp h1 { font-size: 21px; margin: 0; color: #111827; }
+.rp h2 { font-size: 13.5px; margin: 11px 0 5px; color: #111827; border-bottom: 1.5px solid #e5e7eb; padding-bottom: 2px; }
+.rp p, .rp li { font-size: 9.9px; line-height: 1.55; }
+.rp p { margin: 0 0 5px; }
+.rp table { font-size: 8.5px; } .rp td, .rp th { padding: 2.5px 4px; }
+.kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 6px 0; }
+.kpi div { border: 1px solid #e5e7eb; border-left: 4px solid #4f46e5; border-radius: 5px; padding: 5px 8px; font-size: 8.8px; color: #4b5563; }
+.kpi b { display: block; font-size: 17px; color: #111827; }
+.box { border-left: 4px solid #0d9488; background: #f0fdfa; padding: 6px 10px; font-size: 9.9px; line-height: 1.55; margin: 6px 0; }
+.box.warn { border-color: #f97316; background: #fff7ed; }
+@page { size: A4; margin: 11mm 10mm 10mm; }
+.flow { width: 100%; }
+.flow h2 { break-after: avoid; }
+.flow table, .flow .kpi, .flow .box, .flow .grid2 { break-inside: avoid; }
+</style></head><body class="rp"><div class="flow">
+
+
+<div class="hdr"><div><h1>BÁO CÁO KẾT QUẢ: UCS → BIDIRECTIONAL UCS</h1>
+<div class="sub">Cặp thuật toán 2/3 · thành viên: Mint · số liệu: benchmark chung của anh Đức (final_benchmark/duc_benchmark/results)</div></div>
+<div class="legend">Baseline: UCS (Lec3 của cô)<br>Cải tiến: Bi-UCS<br>Ngày: 02/12/2026</div></div>
+
+<h2>1. Câu hỏi cần chứng minh</h2>
+<p>Bi-UCS có <b>cải tiến</b> so với UCS không — cải tiến ở <b>metric nào</b> (expanded, thời gian, bộ nhớ), trong <b>điều kiện nào</b>,
+và <b>không làm mất tính tối ưu</b>? Theo BENCHMARK.md §31, mục tiêu không phải ra con số nhỏ nhất mà là một so sánh công bằng,
+tái lập được và đã kiểm tra đúng/sai.</p>
+
+<h2>2. Hai thuật toán</h2>
+<p><b>UCS (baseline, giữ nguyên Lec3):</b> một min-heap theo g(n) từ start, bảng g tốt nhất, bỏ entry cũ; node lấy ra là goal thì dừng.
+Với chi phí không âm, goal lấy ra có g = C*. Vùng tìm kiếm là một “vòng sóng” chứa mọi node có g &lt; C*.</p>
+<p><b>Bi-UCS (cải tiến):</b> chạy đồng thời UCS từ start trên đồ thị gốc và UCS từ goal trên <b>đồ thị đảo</b> (đúng cho cả đồ thị có hướng).
+Mỗi bước mở rộng phía có g nhỏ nhất ở đỉnh hàng đợi. Mỗi khi một node đã được cả hai phía chạm tới, cập nhật
+μ = min(gF(v) + gB(v)). <b>Điều kiện dừng</b>: topF + topB ≥ μ. Lý do đúng: mọi đường start→goal chưa thấy phải đi qua một node còn
+trong hàng đợi của <i>cả hai</i> phía nên có phí ≥ topF + topB ≥ μ — vì vậy μ là tối ưu. Dừng ngay ở lần chạm đầu là <i>sai</i>
+(test <i>corr_first_meet_not_optimal</i>: lần chạm đầu cho 10, tối ưu là 4).</p>
+<p><b>Ý tưởng cải tiến:</b> thay một vòng sóng bán kính C* bằng hai vòng bán kính C*/2. Với độ phân nhánh b và độ sâu d: b<sup>d</sup> → 2·b<sup>d/2</sup>;
+trên lưới 2D: 2d² → d². <b>Cái giá:</b> phải biết goal, phải lần ngược được cạnh (dựng đồ thị đảo O(V+E)), giữ 2 hàng đợi và 2 bảng g.</p>
+
+<h2>3. Cách đo (wrapper chung, không phải đo riêng)</h2>
+<ul><li>perf_counter và tracemalloc bật <b>cùng một lượt</b> solve; lấy <b>median</b> của 7 lượt (1 lượt cho STRESS); mỗi solver/test chạy trong một process Python mới.</li>
+<li>Mỗi lượt đều kiểm tra: path bắt đầu/kết thúc đúng, mọi cung tồn tại và hữu hạn, cost = tổng cung, cost = Dijkstra oracle độc lập.</li>
+<li><b>expanded</b> = số node lấy ra khỏi hàng đợi và được xử lý (bỏ entry cũ); Bi-UCS = forward + backward. Dựng đồ thị đảo <b>tính vào</b> time/memory của Bi-UCS.</li>
+<li>Bộ test: 7 input chung của cả nhóm (Romania khô / ngập / bị chặn, hành lang, lưới 4×4, 2 ca biên) + 8 test riêng của cặp (ucs_biucs_testcases.py).
+Nhãn BEST/WORST đặt theo <b>cấu trúc input</b>, trước khi đo.</li></ul>
+
+<h2>4. Tính đúng</h2>
+<div class="kpi"><div><b>30/30</b>dòng PASS trong benchmark chung</div>
+<div><b>15/15</b>input: cost Bi-UCS = UCS = Dijkstra</div>
+<div><b>PASS</b>self-test (gồm 1000 đồ thị ngẫu nhiên)</div>
+<div><b>6</b>ca biên (CORRECTNESS) riêng của cặp</div></div>
+<p>Code ở thư mục gốc đã đồng bộ với bản tích hợp của anh Đức (sửa: start = goal đếm root 1 lần; bỏ cung +∞ ở cả hai phía; UCS kiểm goal
+trước khi sinh con). Chạy lại tái lập <b>đúng 100%</b> cost và expanded của 30 dòng UCS/Bi-UCS trong benchmark.json.</p>
+
+
+
+<h2 style="margin-top:0">5. Kết quả đầy đủ (benchmark chung)</h2>
+<table><tr><th>Test</th><th class="num">Loại</th><th class="num">Cost</th><th class="num">Status</th>
+<th class="num">Exp UCS</th><th class="num">Exp Bi</th><th class="num">Bi/UCS</th>
+<th class="num">ms UCS</th><th class="num">ms Bi</th><th class="num">Bi/UCS</th>
+<th class="num">KB UCS</th><th class="num">KB Bi</th><th class="num">Bi/UCS</th><th class="num">Lượt</th></tr>
+<tr><td>Romania khô, Arad → Bucharest<div class='muted'>common_romania_dry</div></td><td class='num'>Baseline</td><td class='num'>418</td><td class='num'>PASS/PASS</td><td class='num'>13</td><td class='num'>10</td><td class="good"><b>0,77×</b></td><td class='num'>0,183</td><td class='num'>0,314</td><td class="bad"><b>1,71×</b></td><td class='num'>4,3</td><td class='num'>10,5</td><td class="bad"><b>2,47×</b></td><td class='num'>7</td></tr><tr><td>Romania ngập (seed 42)<div class='muted'>common_romania_flood42</div></td><td class='num'>Baseline</td><td class='num'>657,85</td><td class='num'>PASS/PASS</td><td class='num'>12</td><td class='num'>12</td><td class="tie"><b>1,00×</b></td><td class='num'>0,179</td><td class='num'>0,358</td><td class="bad"><b>2,00×</b></td><td class='num'>4,3</td><td class='num'>11,5</td><td class="bad"><b>2,66×</b></td><td class='num'>7</td></tr><tr><td>Romania chặn Rimnicu–Pitesti<div class='muted'>common_romania_blocked</div></td><td class='num'>Baseline</td><td class='num'>785,71</td><td class='num'>PASS/PASS</td><td class='num'>12</td><td class='num'>14</td><td class="bad"><b>1,17×</b></td><td class='num'>0,164</td><td class='num'>0,366</td><td class="bad"><b>2,23×</b></td><td class='num'>4,2</td><td class='num'>11,1</td><td class="bad"><b>2,65×</b></td><td class='num'>7</td></tr><tr><td>Romania (bản đồ cô, test riêng)<div class='muted'>ucs__baseline_01</div></td><td class='num'>Baseline</td><td class='num'>418</td><td class='num'>PASS/PASS</td><td class='num'>13</td><td class='num'>10</td><td class="good"><b>0,77×</b></td><td class='num'>0,179</td><td class='num'>0,302</td><td class="bad"><b>1,69×</b></td><td class='num'>4,2</td><td class='num'>10,2</td><td class="bad"><b>2,44×</b></td><td class='num'>7</td></tr><tr><td>Cánh đồng mở 31×31, S–G 10 bước<div class='muted'>ucs__best_01</div></td><td class='num'>Best</td><td class='num'>10</td><td class='num'>PASS/PASS</td><td class='num'>221</td><td class='num'>82</td><td class="good"><b>0,37×</b></td><td class='num'>2,460</td><td class='num'>4,685</td><td class="bad"><b>1,90×</b></td><td class='num'>42,8</td><td class='num'>275,6</td><td class="bad"><b>6,44×</b></td><td class='num'>7</td></tr><tr><td>Đồ thị ngẫu nhiên 3000 đỉnh, bậc ~8<div class='muted'>ucs__best_02</div></td><td class='num'>Best</td><td class='num'>15</td><td class='num'>PASS/PASS</td><td class='num'>237</td><td class='num'>55</td><td class="good"><b>0,23×</b></td><td class='num'>9,612</td><td class='num'>22,575</td><td class="bad"><b>2,35×</b></td><td class='num'>378,8</td><td class='num'>1.358,0</td><td class="bad"><b>3,59×</b></td><td class='num'>7</td></tr><tr><td>Hành lang 100 + 100 nhánh cụt<div class='muted'>common_corridor100</div></td><td class='num'>Best</td><td class='num'>990</td><td class='num'>PASS/PASS</td><td class='num'>199</td><td class='num'>196</td><td class="good"><b>0,98×</b></td><td class='num'>1,662</td><td class='num'>4,993</td><td class="bad"><b>3,00×</b></td><td class='num'>31,5</td><td class='num'>102,6</td><td class="bad"><b>3,26×</b></td><td class='num'>7</td></tr><tr><td>Lưới 4×4 ngập thập phân<div class='muted'>common_grid4_continuous</div></td><td class='num'>Worst</td><td class='num'>85,43</td><td class='num'>PASS/PASS</td><td class='num'>16</td><td class='num'>12</td><td class="good"><b>0,75×</b></td><td class='num'>0,343</td><td class='num'>0,368</td><td class="bad"><b>1,07×</b></td><td class='num'>5,0</td><td class='num'>11,6</td><td class="bad"><b>2,32×</b></td><td class='num'>7</td></tr><tr><td>Chuỗi 2000 đỉnh<div class='muted'>ucs__worst_01</div></td><td class='num'>Worst</td><td class='num'>1.999</td><td class='num'>PASS/PASS</td><td class='num'>2.000</td><td class='num'>1.999</td><td class="tie"><b>1,00×</b></td><td class='num'>21,593</td><td class='num'>41,541</td><td class="bad"><b>1,92×</b></td><td class='num'>319,8</td><td class='num'>933,1</td><td class="bad"><b>2,92×</b></td><td class='num'>7</td></tr><tr><td>Hub có hướng, 3000 cạnh đi vào<div class='muted'>ucs__worst_02</div></td><td class='num'>Worst</td><td class='num'>51</td><td class='num'>PASS/PASS</td><td class='num'>52</td><td class='num'>3.051</td><td class="bad"><b>58,67×</b></td><td class='num'>0,495</td><td class='num'>70,407</td><td class="bad"><b>142,35×</b></td><td class='num'>11,1</td><td class='num'>1.389,9</td><td class="bad"><b>125,37×</b></td><td class='num'>7</td></tr><tr><td>Bản đồ 6×4 có nút cổ chai<div class='muted'>ucs__worst_03</div></td><td class='num'>Worst</td><td class='num'>12</td><td class='num'>PASS/PASS</td><td class='num'>20</td><td class='num'>19</td><td class="good"><b>0,95×</b></td><td class='num'>0,314</td><td class='num'>0,431</td><td class="bad"><b>1,37×</b></td><td class='num'>4,7</td><td class='num'>12,8</td><td class="bad"><b>2,69×</b></td><td class='num'>7</td></tr><tr><td>Lưới trọng số 150×150<div class='muted'>ucs__stress_01</div></td><td class='num'>Stress</td><td class='num'>852</td><td class='num'>PASS/PASS</td><td class='num'>22.497</td><td class='num'>17.896</td><td class="good"><b>0,80×</b></td><td class='num'>408,146</td><td class='num'>647,339</td><td class="bad"><b>1,59×</b></td><td class='num'>2.554,7</td><td class='num'>9.508,4</td><td class="bad"><b>3,72×</b></td><td class='num'>1</td></tr><tr><td>Đồ thị ngẫu nhiên 20 000 đỉnh<div class='muted'>ucs__stress_02</div></td><td class='num'>Stress</td><td class='num'>27</td><td class='num'>PASS/PASS</td><td class='num'>8.262</td><td class='num'>220</td><td class="good"><b>0,03×</b></td><td class='num'>391,945</td><td class='num'>180,917</td><td class="good"><b>0,46×</b></td><td class='num'>5.104,1</td><td class='num'>8.374,7</td><td class="bad"><b>1,64×</b></td><td class='num'>1</td></tr><tr><td>Start = goal<div class='muted'>common_same_node</div></td><td class='num'>Correctness</td><td class='num'>0</td><td class='num'>PASS/PASS</td><td class='num'>1</td><td class='num'>1</td><td class="tie"><b>1,00×</b></td><td class='num'>0,051</td><td class='num'>0,036</td><td class="good"><b>0,71×</b></td><td class='num'>1,2</td><td class='num'>0,7</td><td class="good"><b>0,58×</b></td><td class='num'>7</td></tr><tr><td>Cạnh duy nhất bị chặn<div class='muted'>common_unreachable</div></td><td class='num'>Correctness</td><td class='num'>∞</td><td class='num'>PASS/PASS</td><td class='num'>1</td><td class='num'>1</td><td class="tie"><b>1,00×</b></td><td class='num'>0,054</td><td class='num'>0,084</td><td class="bad"><b>1,55×</b></td><td class='num'>1,9</td><td class='num'>3,5</td><td class="bad"><b>1,85×</b></td><td class='num'>7</td></tr></table>
+<p class="small">Tỉ lệ &lt; 1 (xanh) = Bi-UCS tốt hơn; &gt; 1 (đỏ) = kém hơn. Hai test STRESS chỉ 1 lượt đo nên time có thể dao động; expanded và cost là tất định.</p>
+
+<h2>6. Expanded theo khoảng cách S–G (bộ test SCALING)</h2>
+<div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start">
+<div><svg viewBox="0 0 330 195" width="330" height="195" xmlns="http://www.w3.org/2000/svg" font-size="9"><line x1="40" y1="165.0" x2="316" y2="165.0" stroke="#e5e7eb"/><text x="35" y="168.0" text-anchor="end" fill="#6b7280">0</text><line x1="40" y1="135.6" x2="316" y2="135.6" stroke="#e5e7eb"/><text x="35" y="138.6" text-anchor="end" fill="#6b7280">400</text><line x1="40" y1="106.19999999999999" x2="316" y2="106.19999999999999" stroke="#e5e7eb"/><text x="35" y="109.19999999999999" text-anchor="end" fill="#6b7280">800</text><line x1="40" y1="76.8" x2="316" y2="76.8" stroke="#e5e7eb"/><text x="35" y="79.8" text-anchor="end" fill="#6b7280">1.200</text><line x1="40" y1="47.39999999999999" x2="316" y2="47.39999999999999" stroke="#e5e7eb"/><text x="35" y="50.39999999999999" text-anchor="end" fill="#6b7280">1.600</text><line x1="40" y1="18.0" x2="316" y2="18.0" stroke="#e5e7eb"/><text x="35" y="21.0" text-anchor="end" fill="#6b7280">2.000</text><text x="40.0" y="178" text-anchor="middle" fill="#6b7280">0</text><text x="132.0" y="178" text-anchor="middle" fill="#6b7280">10</text><text x="224.0" y="178" text-anchor="middle" fill="#6b7280">20</text><text x="316.0" y="178" text-anchor="middle" fill="#6b7280">30</text><text x="178.0" y="191" text-anchor="middle" fill="#6b7280">khoảng cách S–G (số bước d)</text><polyline points="58.4,164.0445 76.8,161.9865 95.2,158.7525 113.6,154.3425 132.0,148.7565 150.4,141.9945 168.8,134.0565 187.2,124.9425 205.6,114.6525 224.0,103.1865 260.8,76.7265 297.6,45.5625 316.0,28.216499999999996" fill="none" stroke="#0d9488" stroke-width="2.2"/><circle cx="58.4" cy="164.0445" r="2.4" fill="#0d9488"/><circle cx="76.8" cy="161.9865" r="2.4" fill="#0d9488"/><circle cx="95.2" cy="158.7525" r="2.4" fill="#0d9488"/><circle cx="113.6" cy="154.3425" r="2.4" fill="#0d9488"/><circle cx="132.0" cy="148.7565" r="2.4" fill="#0d9488"/><circle cx="150.4" cy="141.9945" r="2.4" fill="#0d9488"/><circle cx="168.8" cy="134.0565" r="2.4" fill="#0d9488"/><circle cx="187.2" cy="124.9425" r="2.4" fill="#0d9488"/><circle cx="205.6" cy="114.6525" r="2.4" fill="#0d9488"/><circle cx="224.0" cy="103.1865" r="2.4" fill="#0d9488"/><circle cx="260.8" cy="76.7265" r="2.4" fill="#0d9488"/><circle cx="297.6" cy="45.5625" r="2.4" fill="#0d9488"/><circle cx="316.0" cy="28.216499999999996" r="2.4" fill="#0d9488"/><text x="312.0" y="21.216499999999996" text-anchor="end" font-size="10" font-weight="700" fill="#0d9488">UCS ≈ 2d² (1.861)</text><polyline points="58.4,164.853 76.8,164.265 95.2,163.089 113.6,161.325 132.0,158.973 150.4,156.033 168.8,152.505 187.2,148.389 205.6,143.685 224.0,138.393 260.8,126.04499999999999 297.6,111.345 316.0,103.113" fill="none" stroke="#4f46e5" stroke-width="2.2"/><circle cx="58.4" cy="164.853" r="2.4" fill="#4f46e5"/><circle cx="76.8" cy="164.265" r="2.4" fill="#4f46e5"/><circle cx="95.2" cy="163.089" r="2.4" fill="#4f46e5"/><circle cx="113.6" cy="161.325" r="2.4" fill="#4f46e5"/><circle cx="132.0" cy="158.973" r="2.4" fill="#4f46e5"/><circle cx="150.4" cy="156.033" r="2.4" fill="#4f46e5"/><circle cx="168.8" cy="152.505" r="2.4" fill="#4f46e5"/><circle cx="187.2" cy="148.389" r="2.4" fill="#4f46e5"/><circle cx="205.6" cy="143.685" r="2.4" fill="#4f46e5"/><circle cx="224.0" cy="138.393" r="2.4" fill="#4f46e5"/><circle cx="260.8" cy="126.04499999999999" r="2.4" fill="#4f46e5"/><circle cx="297.6" cy="111.345" r="2.4" fill="#4f46e5"/><circle cx="316.0" cy="103.113" r="2.4" fill="#4f46e5"/><text x="312.0" y="96.113" text-anchor="end" font-size="10" font-weight="700" fill="#4f46e5">Bi-UCS ≈ d² (842)</text></svg></div>
+<div><table><tr><th class="num">d</th><th class="num">UCS</th><th class="num">Bi-UCS</th><th class="num">Bi/UCS</th><th class="num">2d²</th><th class="num">d²</th></tr><tr><td class='num'>2</td><td class='num'>13</td><td class='num'>2</td><td class='num'>0,15×</td><td class='num'>8</td><td class='num'>4</td></tr><tr><td class='num'>4</td><td class='num'>41</td><td class='num'>10</td><td class='num'>0,24×</td><td class='num'>32</td><td class='num'>16</td></tr><tr><td class='num'>6</td><td class='num'>85</td><td class='num'>26</td><td class='num'>0,31×</td><td class='num'>72</td><td class='num'>36</td></tr><tr><td class='num'>8</td><td class='num'>145</td><td class='num'>50</td><td class='num'>0,34×</td><td class='num'>128</td><td class='num'>64</td></tr><tr><td class='num'>10</td><td class='num'>221</td><td class='num'>82</td><td class='num'>0,37×</td><td class='num'>200</td><td class='num'>100</td></tr><tr><td class='num'>12</td><td class='num'>313</td><td class='num'>122</td><td class='num'>0,39×</td><td class='num'>288</td><td class='num'>144</td></tr><tr><td class='num'>14</td><td class='num'>421</td><td class='num'>170</td><td class='num'>0,40×</td><td class='num'>392</td><td class='num'>196</td></tr><tr><td class='num'>16</td><td class='num'>545</td><td class='num'>226</td><td class='num'>0,41×</td><td class='num'>512</td><td class='num'>256</td></tr><tr><td class='num'>18</td><td class='num'>685</td><td class='num'>290</td><td class='num'>0,42×</td><td class='num'>648</td><td class='num'>324</td></tr><tr><td class='num'>20</td><td class='num'>841</td><td class='num'>362</td><td class='num'>0,43×</td><td class='num'>800</td><td class='num'>400</td></tr><tr><td class='num'>24</td><td class='num'>1201</td><td class='num'>530</td><td class='num'>0,44×</td><td class='num'>1152</td><td class='num'>576</td></tr><tr><td class='num'>28</td><td class='num'>1625</td><td class='num'>730</td><td class='num'>0,45×</td><td class='num'>1568</td><td class='num'>784</td></tr><tr><td class='num'>30</td><td class='num'>1861</td><td class='num'>842</td><td class='num'>0,45×</td><td class='num'>1800</td><td class='num'>900</td></tr></table></div></div>
+<p>UCS bám sát 2d², Bi-UCS bám sát d²: tỉ lệ tiến về 0,5 đúng như lý thuyết cho lưới 2D. Đây là bằng chứng trực tiếp cho cơ chế cải tiến.</p>
+
+<h2>7. Chẩn đoán: vì sao ít node hơn mà vẫn chậm/tốn RAM?</h2>
+<table><tr><th>Test</th><th class="num">Dựng graph đảo (ms)</th><th class="num">Graph đảo (KB)</th><th class="num">Bi-UCS ms</th>
+<th class="num">Bi-UCS KB</th><th class="num">Graph đảo / KB Bi</th><th class="num">UCS ms</th><th class="num">UCS KB</th></tr><tr><td>Cánh đồng mở 31×31, S–G 10 bước</td><td class='num'>2,49</td><td class='num'>246,7</td><td class='num'>4,69</td><td class='num'>275,6</td><td class='num'>90%</td><td class='num'>2,46</td><td class='num'>42,8</td></tr><tr><td>Đồ thị ngẫu nhiên 3000 đỉnh, bậc ~8</td><td class='num'>14,56</td><td class='num'>1.250,7</td><td class='num'>22,58</td><td class='num'>1.358,0</td><td class='num'>92%</td><td class='num'>9,61</td><td class='num'>378,8</td></tr><tr><td>Đồ thị ngẫu nhiên 20 000 đỉnh</td><td class='num'>161,36</td><td class='num'>7.967,4</td><td class='num'>180,92</td><td class='num'>8.374,7</td><td class='num'>95%</td><td class='num'>391,94</td><td class='num'>5.104,1</td></tr><tr><td>Hub có hướng, 3000 cạnh đi vào</td><td class='num'>4,78</td><td class='num'>559,0</td><td class='num'>70,41</td><td class='num'>1.389,9</td><td class='num'>40%</td><td class='num'>0,49</td><td class='num'>11,1</td></tr></table>
+<p class="small">Cột “graph đảo” là phép đo phụ của Mint (reverse_graph() riêng, tracemalloc bật, median) — chỉ để giải thích, không thay số benchmark chung.
+Ba cột còn lại lấy từ benchmark chung. Thời gian của hai nguồn không cộng trừ trực tiếp với nhau.</p>
+<p>Phần lớn bộ nhớ đỉnh của Bi-UCS là <b>đồ thị đảo</b> (một bản sao toàn bộ cung), không phải hai hàng đợi. Với đồ thị vô hướng (Romania, lưới
+chi phí 1, đồ thị ngẫu nhiên) bản sao này về lý thuyết là không cần thiết — đây là hướng tối ưu cài đặt tiếp theo, nhưng chưa áp dụng để giữ đúng
+phiên bản đã benchmark.</p>
+
+
+
+<h2 style="margin-top:0">8. Đánh giá sự cải tiến</h2>
+<div class="kpi"><div><b>9 / 2 / 2</b>expanded: thắng / hòa / thua (13 test)</div>
+<div><b>1 / 0 / 12</b>thời gian: thắng / hòa / thua</div>
+<div><b>0 / 0 / 13</b>bộ nhớ: thắng / hòa / thua</div>
+<div><b>0,03×</b>expanded tốt nhất (20.000 đỉnh)</div></div>
+<p><b>(a) Không gian tìm kiếm — cải tiến được chứng minh.</b> Khi hai phía phân nhánh đều, Bi-UCS giảm expanded rõ rệt:
+lưới mở 31×31 0,37×, đồ thị ngẫu nhiên 3000 đỉnh 0,23×,
+20.000 đỉnh 0,03× (giảm 97,3%), lưới trọng số 150×150 0,80×,
+Romania khô 0,77×. Cost luôn bằng UCS và Dijkstra.</p>
+<p><b>(b) Thời gian — chỉ cải tiến khi đồ thị đủ lớn.</b> Bi-UCS nhanh hơn duy nhất ở đồ thị 20.000 đỉnh (0,46×), nơi số node giảm ~38× đủ bù
+chi phí dựng đồ thị đảo và bookkeeping hai phía. Trên bản đồ nhỏ (Romania 20 đỉnh) hoặc khi số node chỉ giảm ~2× (lưới), Bi-UCS chậm hơn 1,1–3,0× (mọi test còn lại trừ hub).</p>
+<p><b>(c) Bộ nhớ — không cải tiến trong cài đặt này.</b> Bộ nhớ đỉnh của Bi-UCS cao hơn ở mọi test so sánh (1,64×–125,37×),
+chủ yếu do đồ thị đảo (mục 7). Đây là đánh đổi cố hữu của tìm kiếm hai chiều khi đồ thị chỉ lưu cung đi ra.</p>
+<p><b>(d) Worst case có lý do cấu trúc.</b> <i>Hub có hướng</i>: phía goal có 3000 cung đi vào → backward nổ (3.051 so với 52 expanded).
+<i>Chuỗi 2000 đỉnh</i> (b = 1): hai phía cộng lại phủ đúng vùng của UCS (1.999 so với 2.000).
+<i>Romania bị chặn</i> và <i>ngập</i>: đồ thị nhỏ, hai vòng sóng gần như phủ hết bản đồ trước khi điều kiện dừng thỏa → hòa hoặc thua
+(12 vs 12; 14 vs 12).</p>
+
+<div class="box"><b>Kết luận.</b> Bi-UCS là một cải tiến <b>đúng đắn và tối ưu</b> của UCS về <b>số node phải mở rộng</b>: trên lưới 2D giảm ~2× (tiệm cận lý thuyết 2d² → d²),
+trên đồ thị phân nhánh cao giảm tới 38×. Cải tiến này chỉ chuyển thành <b>thời gian</b> khi đồ thị lớn và phân nhánh đều
+(20.000 đỉnh: 0,46×), và <b>không</b> chuyển thành bộ nhớ trong cài đặt Python hiện tại.</div>
+<div class="box warn"><b>Khi nào chọn Bi-UCS:</b> biết goal cụ thể · lần ngược được cung · S–G xa trên đồ thị lớn · hai đầu phân nhánh đều.
+Thiếu một điều kiện (hub nhiều cung vào, chuỗi, bản đồ nhỏ có nút cổ chai) → dùng UCS.</div>
+
+<h2>9. Giới hạn của phép đo</h2>
+<ul><li>KB là cấp phát Python theo tracemalloc (bytes/1024), không phải RSS; tracemalloc làm chậm các hàm cấp phát nhiều — áp dụng như nhau cho cả hai thuật toán.</li>
+<li>STRESS chỉ 1 lượt đo nên chưa ước lượng được độ dao động thời gian; expanded/cost là tất định.</li>
+<li>Hướng cải tiến cài đặt (chưa benchmark): dùng lại đồ thị gốc khi đồ thị vô hướng, bỏ đối tượng Node, chọn phía nhỏ hơn theo kích thước hàng đợi.</li></ul>
+
+<h2>10. Tệp và cách chạy lại</h2>
+<ul><li><code>ucs_biucs_benchmark.py</code> — UCS, Bi-UCS (giao diện solve() chung), validate, self-test: <code>python ucs_biucs_benchmark.py --selftest</code></li>
+<li><code>ucs_biucs_testcases.py</code> — bộ test riêng (BASELINE/BEST/WORST/STRESS/CORRECTNESS/SCALING): <code>python ucs_biucs_testcases.py</code></li>
+<li><code>a4_ucs_biucs/build_a4_ucs_biucs.py</code> — dựng tờ A4 và báo cáo này từ results/benchmark.json.</li></ul>
+
+</div></body></html>

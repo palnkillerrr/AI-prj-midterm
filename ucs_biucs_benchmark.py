@@ -129,12 +129,10 @@ class Node:
 # =============================================================================
 def uniform_cost_search(problem, stats):
     start = Node(problem.initial)
-    if problem.goal_test(start.state):
-        return start                        # giong code co: tra ve ngay, khong pop
-
     counter = count()
     frontier = []
     heapq.heappush(frontier, (0, next(counter), start))
+    stats["peak_frontier"] = 1
     explored_cost = {start.state: 0}
 
     while frontier:
@@ -143,11 +141,10 @@ def uniform_cost_search(problem, stats):
             continue                        # entry cu, khong xu ly -> khong tinh expanded
         stats["expanded"] += 1              # node duoc lay ra va xu ly
 
-        children = list(node.expand(problem))
         if problem.goal_test(node.state):
             return node
 
-        for child in children:
+        for child in node.expand(problem):
             g_new = child.path_cost
             if g_new < explored_cost.get(child.state, INF):
                 explored_cost[child.state] = g_new
@@ -188,7 +185,12 @@ def reverse_graph(graph):
 def bidirectional_ucs(graph, start, goal, stats, rgraph=None):
     """Tra ve (path, cost). Dung chung GraphProblem/Node voi UCS cua co.
     rgraph: do thi dao da dung san (tuy chon). Neu None thi dung trong ham va tinh vao time/memory."""
-    if start == goal:                       # cung quy uoc voi UCS: tra ve ngay, khong pop
+    if start == goal:
+        # Process a singleton active heap so the root/goal counts once, as in UCS.
+        singleton = [(0, 0, Node(start))]
+        heapq.heappop(singleton)
+        stats["expanded_forward"] = 1
+        stats["peak_frontier"] = 1
         return [start], 0
 
     fwd = GraphProblem(start, goal, graph)
@@ -199,6 +201,7 @@ def bidirectional_ucs(graph, start, goal, stats, rgraph=None):
     counter = count()
     root_f, root_b = Node(start), Node(goal)
     open_f, open_b = [(0, next(counter), root_f)], [(0, next(counter), root_b)]
+    stats["peak_frontier"] = 2
     g_f, g_b = {start: 0}, {goal: 0}
     best_f, best_b = {start: root_f}, {goal: root_b}
     mu, meet = INF, None
@@ -225,6 +228,8 @@ def bidirectional_ucs(graph, start, goal, stats, rgraph=None):
         stats[key] += 1                     # node duoc lay ra va xu ly
 
         for child in node.expand(prob):
+            if not math.isfinite(child.path_cost):
+                continue                    # blocked edges must not enter either wave
             s = child.state
             if child.path_cost < g_this.get(s, INF):
                 g_this[s] = child.path_cost
@@ -337,105 +342,12 @@ def benchmark(solver, problem, repetitions=5, baseline_cost=None):
 
 
 # =============================================================================
-# 6. TEST CASES (Section 12-16). Ten category mo ta DAC DIEM INPUT, khong phai ket qua do.
+# 6. TEST CASES (Section 12-16): nam rieng trong ucs_biucs_testcases.py.
+#    Import lai o day de script chung (cases.py cua Duc goi ucs.build_test_cases()) van chay.
 # =============================================================================
-def grid_graph(rows, cols, cost_fn=lambda cell: 1, walls=()):
-    """Luoi 4 huong. Chi phi di VAO o v = cost_fn(v) -> do thi co huong neu cost khac nhau."""
-    walls = set(walls)
-    g = {}
-    for r in range(rows):
-        for c in range(cols):
-            if (r, c) in walls:
-                continue
-            nb = {}
-            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                v = (r + dr, c + dc)
-                if 0 <= v[0] < rows and 0 <= v[1] < cols and v not in walls:
-                    nb[v] = cost_fn(v)
-            g[(r, c)] = nb
-    return g
-
-
-def random_connected_graph(n, extra_edges_per_node, seed, wmax=20):
-    rnd = random.Random(seed)
-    g = {i: {} for i in range(n)}
-
-    def add(u, v, w):
-        if u != v:
-            g[u][v] = w
-            g[v][u] = w
-    for i in range(1, n):                      # cay khung -> chac chan lien thong
-        add(i, rnd.randrange(i), rnd.randint(1, wmax))
-    for _ in range(extra_edges_per_node * n):
-        add(rnd.randrange(n), rnd.randrange(n), rnd.randint(1, wmax))
-    return g
-
-
-def chain_graph(n):
-    g = {i: {} for i in range(n)}
-    for i in range(n - 1):
-        g[i][i + 1] = 1
-        g[i + 1][i] = 1
-    return g
-
-
-def hub_graph(chain_len, leaves):
-    """Co huong: start -> chuoi -> hub -> goal; hub co rat nhieu nut di vao (leaf -> hub)."""
-    g = {("c", i): {("c", i + 1): 1} for i in range(chain_len)}
-    hub = ("c", chain_len)
-    g[hub] = {"goal": 1}
-    g["goal"] = {}
-    for k in range(leaves):
-        g[("leaf", k)] = {hub: 1}
-    return g
-
-
-def build_test_cases():
-    tests = []
-
-    def add(test_id, category, graph, start, goal, edge_costs, description):
-        tests.append({"test_id": test_id, "category": category, "graph": graph, "start": start,
-                      "goal": goal, "edge_costs": edge_costs, "description": description})
-
-    romania = make_undirected(romania_map["roads"])
-    add("baseline_01", "BASELINE", romania, "Arad", "Bucharest", "road distance (teacher map)",
-        "Teacher Romania map (Lec3/Lec4), undirected, same start/goal as the other pairs.")
-
-    rnd = random.Random(7)
-    add("best_01", "BEST_CASE", grid_graph(31, 31), (15, 10), (15, 20), "1 per move",
-        "Open 31x31 grid, no obstacles, start/goal 10 steps apart in the middle: both directions branch "
-        "equally, the two searches meet halfway, two radius-5 waves instead of one radius-10 wave.")
-    add("best_02", "BEST_CASE", random_connected_graph(3000, 3, seed=2), 0, 2999, "random 1..20",
-        "Random connected graph, 3000 nodes, average degree ~8: large branching factor at both ends, "
-        "so nodes within radius r grow fast with r and two half-radius balls are much smaller.")
-
-    add("worst_01", "WORST_CASE", chain_graph(2000), 0, 1999, "1 per edge",
-        "Chain graph (branching factor 1): forward + backward together cover exactly the same nodes as "
-        "UCS, so bidirectional search has no advantage, only extra bookkeeping.")
-    add("worst_02", "WORST_CASE", hub_graph(50, 3000), ("c", 0), "goal", "1 per edge",
-        "Directed graph: start -> 50-node chain -> hub -> goal, and 3000 leaves point into the hub. "
-        "Forward branching is 1 but backward branching (in-degree) is 3000, so the backward search explodes.")
-    walls = {(0, 2), (1, 2), (3, 2)}
-    mud = {(2, 3): 5, (2, 4): 5}
-    add("worst_03", "WORST_CASE", grid_graph(4, 6, lambda v: mud.get(v, 1), walls), (1, 0), (2, 5),
-        "cost of the entered cell: 1, mud = 5 (directed)",
-        "Team's 6x4 map (wall with one gap, two mud cells after the gap): tiny graph with a bottleneck, "
-        "both waves already cover almost the whole map before the stop condition holds.")
-
-    stress_cost = {}
-    for r in range(150):
-        for c in range(150):
-            stress_cost[(r, c)] = rnd.randint(1, 9)
-    add("stress_01", "STRESS", grid_graph(150, 150, lambda v: stress_cost[v]), (0, 0), (149, 149),
-        "cost of the entered cell: random 1..9 (seed 7, directed)",
-        "Large weighted grid, 22,500 nodes, corner to corner: start and goal far apart on a 2D map.")
-    add("stress_02", "STRESS", random_connected_graph(20000, 3, seed=11), 0, 19999, "random 1..20",
-        "Large random graph, 20,000 nodes, average degree ~8.")
-    return tests
-
-
-REPETITIONS = {"BASELINE": 50, "BEST_CASE": 10, "WORST_CASE": 10, "STRESS": 3}
-
+from ucs_biucs_testcases import (grid_graph, random_connected_graph, chain_graph, hub_graph,  # noqa: E402
+                                 build_test_cases, build_correctness_cases, build_scaling_cases,
+                                 REPETITIONS)
 
 # =============================================================================
 # 7. SELF-TEST (Section 26)
@@ -481,6 +393,19 @@ def self_test(verbose=True):
     p0 = {"graph": romania, "start": "Arad", "goal": "Arad"}
     check("start == goal -> path [start], cost 0 (both)",
           solve_ucs(p0)["path"] == ["Arad"] and solve_biucs(p0)["path"] == ["Arad"] and solve_biucs(p0)["cost"] == 0)
+    check("start == goal -> root popped and counted once, expanded == 1 (both, as in common benchmark)",
+          solve_ucs(p0)["expanded"] == 1 and solve_biucs(p0)["expanded"] == 1)
+
+    blocked = {"s": {"t": INF}, "t": {}}
+    pb = {"graph": blocked, "start": "s", "goal": "t"}
+    check("only arc is blocked (+inf) -> path None, cost inf, no crash (both)",
+          solve_ucs(pb)["path"] is None and solve_biucs(pb)["path"] is None and solve_biucs(pb)["cost"] == INF)
+
+    for tc in build_correctness_cases():
+        pc = {"graph": tc["graph"], "start": tc["start"], "goal": tc["goal"]}
+        ref = dijkstra_reference(tc["graph"], tc["start"], tc["goal"])
+        check(f"correctness case {tc['test_id']}: UCS and Bi-UCS valid and optimal",
+              validate(solve_ucs(pc), pc, ref)[0] and validate(solve_biucs(pc), pc, ref)[0])
 
     iso = dict(romania)
     iso["Atlantis"] = {}
