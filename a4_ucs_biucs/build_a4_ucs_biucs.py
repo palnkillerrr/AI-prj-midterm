@@ -11,7 +11,8 @@ Nguon so lieu (mot nguon duy nhat):
   * Chan doan graph dao (chi trong bao cao, ghi ro la phep do phu cua Mint, khong phai benchmark chung).
 
 Chay (tu thu muc goc repo):  python a4_ucs_biucs/build_a4_ucs_biucs.py
-Ket qua: a4 ucs to bi ucs.final.png / .pdf, bao_cao_ucs_biucs.pdf (o goc repo) + 2 file HTML trong thu muc nay.
+Ket qua (o goc repo): a4 ucs to bi ucs.final.png / .pdf (format v2), a4 ucs to bi ucs.final_v1style.png / .pdf
+(format v1, cung noi dung), bao_cao_ucs_biucs.pdf + cac file HTML trong thu muc nay.
 """
 import gc
 import html
@@ -592,11 +593,196 @@ Thiếu một điều kiện (hub nhiều cung vào, chuỗi, bản đồ nhỏ 
 </div></body></html>"""
 
 # =============================================================================
+# 7b. To A4 thu hai: format giong 'a4 ucs to bi ucs.v1.png', noi dung = ban final
+# =============================================================================
+from ucs_biucs_testcases import grid_graph  # noqa: E402
+
+MS, MG = (5, 4), (5, 8)                                   # luoi 11x13, S-G cach 4 buoc, khong cham bien
+M_RU, M_UCS, M_RB, M_F, M_B = traced_runs(grid_graph(11, 13), MS, MG)
+md = lambda a, b: abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def mini_svg(layers, rows=11, cols=13, cell=12.6, gap=1.8, goal_col="#d6698a", mu=False):
+    """layers: list of (cells, origin, fill, text). O expanded ghi g = khoang cach toi origin (chi phi 1)."""
+    st = cell + gap
+    W, H = cols * st + gap, rows * st + gap
+    o = [f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" xmlns="http://www.w3.org/2000/svg">']
+    for r in range(rows):
+        for c in range(cols):
+            o.append(f'<rect x="{gap + c * st}" y="{gap + r * st}" width="{cell}" height="{cell}" rx="3" fill="#f6dfe5"/>')
+    for cells, origin, fill, tc in layers:
+        for v in set(cells) - {MS, MG}:
+            x, y = gap + v[1] * st, gap + v[0] * st
+            o.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="3" fill="{fill}"/>'
+                     f'<text x="{x + cell / 2}" y="{y + cell / 2 + 2.6}" font-size="7.4" font-weight="700" fill="{tc}" '
+                     f'text-anchor="middle">{md(v, origin)}</text>')
+    if mu:
+        x = gap + (MS[1] + MG[1]) / 2 * st + cell / 2
+        o.append(f'<line x1="{x}" y1="{gap + 1.5 * st}" x2="{x}" y2="{H - 1.5 * st}" stroke="#2b1621" stroke-width="1.3" '
+                 f'stroke-dasharray="3 2.5"/><text x="{x + 3}" y="{gap + 1.5 * st + 6}" font-size="9" font-weight="700" '
+                 f'fill="#2b1621">μ</text>')
+    for v, lab, col in ((MS, "S", "#d6698a"), (MG, "G", goal_col)):
+        x, y = gap + v[1] * st + cell / 2, gap + v[0] * st + cell / 2
+        o.append(f'<circle cx="{x}" cy="{y}" r="{cell / 2 + 1.2}" fill="{col}" stroke="#2b1621" stroke-width="1.4"/>'
+                 f'<text x="{x}" y="{y + 3}" font-size="8.4" font-weight="700" fill="#fff" text-anchor="middle">{lab}</text>')
+    o.append("</svg>")
+    return "".join(o)
+
+
+V1_UCS_SVG = mini_svg([(M_UCS, MS, "#efb3c2", "#2b1621")])
+V1_BI_SVG = mini_svg([(M_F, MS, "#efb3c2", "#2b1621"), (M_B, MG, "#6f9a2e", "#fff")], goal_col="#6f9a2e", mu=True)
+
+ro_u, ro_b = pair("common_romania_dry")
+s2_u, s2_b = pair("ucs__stress_02")
+V1_COLS = [("Romania", ro_u, ro_b), ("cánh đồng 31×31", bu, bb), ("20.000 đỉnh", s2_u, s2_b)]
+
+
+def v1_row(label, get, fmt, compare=True):
+    tds = []
+    for _, u, b in V1_COLS:
+        a, c = get(u), get(b)
+        cu = cb = ""
+        if compare and abs(a - c) > 1e-9:
+            cu, cb = ("win", "") if a < c else ("", "win")
+        tds.append(f'<td class="{cu}">{fmt(a)}</td><td class="{cb}">{fmt(c)}</td>')
+    return f"<tr><td>{label}</td>{''.join(tds)}</tr>"
+
+
+V1_TABLE = (
+    "<tr><th>Tiêu chí</th>" + "".join(f"<th>UCS<br><span>{n}</span></th><th>Bi-UCS<br><span>{n}</span></th>"
+                                       for n, _, _ in V1_COLS) + "</tr>"
+    + v1_row("Chi phí lời giải (tối ưu)", lambda r: r["cost"], lambda x: vn(x), compare=False)
+    + v1_row("Số nút expand", lambda r: r["expanded"], lambda x: vn(x))
+    + v1_row("Hàng đợi tối đa", lambda r: r["extra"]["peak_frontier"], lambda x: vn(x))
+    + v1_row("Thời gian (ms)", lambda r: r["time_ms"], lambda x: vn(x, 3))
+    + v1_row("Bộ nhớ đỉnh (KB)", lambda r: r["memory_kb"], lambda x: vn(x, 1)))
+
+w1_u, w1_b = pair("ucs__worst_01")
+w2_u, w2_b = pair("ucs__worst_02")
+w3_u, w3_b = pair("ucs__worst_03")
+b2_u, b2_b = pair("ucs__best_02")
+r_ro_t, r_ro_m = ratio("common_romania_dry", "time_ms"), ratio("common_romania_dry", "memory_kb")
+
+V1_CSS = """
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, "Segoe UI", Helvetica, sans-serif; color: #2b1621;
+       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; padding: 20px 24px 14px; overflow: hidden; background: #f6f1f3; }
+.hero { background: #e8a1b0; border-radius: 22px; padding: 14px 24px 12px; display: flex;
+        justify-content: space-between; align-items: center; }
+.kick { font-size: 8.6px; letter-spacing: 2.8px; font-weight: 700; }
+.big { font-size: 40px; font-weight: 800; line-height: 1.05; margin-top: 4px; word-spacing: 10px; }
+.q { font-size: 10.6px; text-align: right; line-height: 1.55; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 11px; }
+.b1 { border-radius: 18px; padding: 11px 16px 10px; font-size: 10.3px; line-height: 1.5; }
+.b1.w { background: #fff; border: 3px solid #e8a1b0; }
+.b1.g { background: #c5de80; }
+.b1 h2 { color: #9b2d5c; font-size: 16.5px; margin: 0 0 4px; }
+.b1 p { margin: 0 0 3px; }
+.gr { display: flex; gap: 9px; align-items: flex-start; margin-top: 5px; }
+.gl { font-size: 8.3px; line-height: 1.4; } .gl div { margin-bottom: 3px; }
+.cap { font-size: 8.3px; font-style: italic; color: #6b5a62; margin-top: 4px; }
+h2.sec { font-size: 16px; margin: 11px 0 6px; }
+.steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.step { background: #fff; border-radius: 14px; padding: 8px 13px; font-size: 10.1px; line-height: 1.5; }
+.step b.t { color: #9b2d5c; font-size: 11px; display: block; }
+.step.hot { background: #d6698a; } .step.hot b.t { color: #2b1621; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 10px; }
+.pill { border-radius: 16px; padding: 8px 14px; font-size: 10.1px; line-height: 1.5; }
+.pill.g { background: #c5de80; } .pill.p { background: #eba7b6; }
+.sub2 { font-size: 8.8px; color: #6b5a62; margin: -3px 0 6px; }
+table.t1 { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10.2px; border-radius: 12px; overflow: hidden; }
+table.t1 th { background: #2b1621; color: #fff; padding: 5px 4px; text-align: center; font-size: 9.2px; line-height: 1.25; }
+table.t1 th span { font-weight: 400; font-size: 7.8px; color: #e8c9d2; }
+table.t1 th:first-child { text-align: left; padding-left: 10px; }
+table.t1 td { padding: 5.5px 4px; text-align: center; background: #fff; border-bottom: 1.5px solid #f1e6ea; }
+table.t1 tr:nth-child(odd) td { background: #faf5f7; }
+table.t1 td:first-child { text-align: left; font-weight: 700; padding-left: 10px; }
+table.t1 td.win, table.t1 tr:nth-child(odd) td.win { background: #c5de80; font-weight: 700; }
+.b1 h2.lg { font-size: 16px; }
+.bar { background: #d6698a; border-radius: 22px; padding: 9px 18px; text-align: center; font-weight: 700; font-size: 11px;
+       margin-top: 10px; line-height: 1.45; }
+.note1 { font-size: 7.4px; color: #8a7880; text-align: center; margin-top: 4px; }
+"""
+
+A4_V1 = f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>UCS → Bi-UCS (A4, format v1)</title>
+<style>{V1_CSS}</style></head><body><div class="page">
+
+<div class="hero"><div><div class="kick">PHÂN TÍCH NÂNG CẤP THUẬT TOÁN TÌM ĐƯỜNG</div><div class="big">UCS → Bi-UCS</div></div>
+<div class="q">Từ một vòng sóng đến hai vòng sóng:<br>Bi-UCS tối ưu điều gì, và đánh đổi điều gì?</div></div>
+
+<div class="duo">
+<div class="b1 w"><h2>UCS (nền tảng)</h2>
+<p>Tìm từ <b>start</b> → <b>goal</b>, luôn mở rộng nút có <b>g(n)</b> nhỏ nhất (như Dijkstra).</p>
+<p><b>Mỗi nút lưu:</b> g(n), parent. Dùng Open (min-heap theo g) + bảng g tốt nhất.</p>
+<p><b>Hạn chế:</b> lan đều như <b>một vòng sóng bán kính C*</b>, mở rộng cả hướng ngược với goal. Số nút ~ b^d (lưới 2D ~ 2d²).</p>
+<div class="gr">{V1_UCS_SVG}<div class="gl">
+<div><b>số trong ô</b>: g(n), chi phí thật từ start (số ô)</div>
+<div><b>Open</b>: hàng đợi ưu tiên (min-heap theo g)</div>
+<div><b>Closed</b>: nút đã expand (ô tô màu)</div>
+<div><b>parent</b>: nút trước n trên đường tốt nhất</div></div></div>
+<div class="cap">Chạy thật: lưới 11×13, mỗi ô chi phí 1, S–G cách 4 bước. UCS expand <b>{len(M_UCS)} ô</b>, kể cả phía sau S.</div></div>
+
+<div class="b1 g"><h2>Bi-UCS (tìm kiếm hai chiều)</h2>
+<p>Chạy <b>hai UCS cùng lúc</b>: forward từ start, backward từ goal (cạnh đảo), luân phiên expand phía có g nhỏ hơn.</p>
+<p><b>Mỗi nút lưu:</b> gF(n), gB(n); giữ <b>μ = min[ gF(v) + gB(v) ]</b> tại nút hai phía cùng chạm.</p>
+<p><b>Cơ chế:</b> dừng khi <b>topF + topB ≥ μ</b>, không dừng ngay khi chạm nhau vì đường đầu tiên chưa chắc ngắn nhất.</p>
+<div class="gr">{V1_BI_SVG}<div class="gl">
+<div><b>gF(n)</b>: chi phí start → n (ô hồng)</div>
+<div><b>gB(n)</b>: chi phí n → goal (ô xanh đậm)</div>
+<div><b>μ</b>: chi phí tốt nhất đã thấy khi 2 phía chạm nhau</div>
+<div><b>topF, topB</b>: g nhỏ nhất ở hàng đợi mỗi phía</div>
+<div><b>Dừng</b>: topF + topB ≥ μ</div></div></div>
+<div class="cap">Cùng lưới: μ = {vn(M_RB['cost'])}. Bi-UCS expand <b>{M_RB['expanded']} ô</b> (F {M_RB['extra']['expanded_forward']} + B {M_RB['extra']['expanded_backward']}) so với {len(M_UCS)} ô của UCS.</div></div>
+</div>
+
+<h2 class="sec">Quá trình nâng cấp</h2>
+<div class="steps">
+<div class="step"><b class="t">UCS</b>Một vòng sóng bán kính C*: mọi nút có g &lt; C* đều bị expand, kể cả phía sau start.</div>
+<div class="step"><b class="t">+ Tìm hai chiều</b>Thêm hàng đợi backward trên đồ thị đảo: hai vòng sóng bán kính C*/2 thay vì một vòng bán kính C*.</div>
+<div class="step hot"><b class="t">+ Điều kiện dừng μ</b><b>Giữ μ</b> và dừng khi topF + topB ≥ μ: chạm nhau chưa dừng, vẫn đảm bảo tối ưu.</div>
+</div>
+<div class="pair">
+<div class="pill g"><b>Tối ưu:</b> số nút expand giảm, vì hai vòng sóng bán kính C*/2 nhỏ hơn một vòng bán kính C* (lưới 2D ≈ một nửa: 2d² → d²;
+đồ thị dày b^d → 2·b^(d/2)). Bộ test SCALING: tỉ lệ Bi/UCS {rx(sc_ratios[0])} → {rx(sc_ratios[-1])}.</div>
+<div class="pill p"><b>Đánh đổi:</b> phải biết goal và dựng đồ thị đảo, giữ 2 hàng đợi, 2 bảng g. Bộ nhớ đỉnh cao hơn ở <b>mọi</b> test
+({rx(min(mem_ratios))}–{rx(max(mem_ratios))}), phần lớn là đồ thị đảo; thời gian chỉ thắng khi đồ thị rất lớn.</div>
+</div>
+
+<h2 class="sec">Kết quả trên benchmark chung (bản đồ Romania + 2 bản đồ lớn)</h2>
+<div class="sub2">Romania: Arad → Bucharest (20 thành phố). Cánh đồng mở: lưới 31×31, không vật cản, S–G cách 10 bước. Đồ thị ngẫu nhiên 20.000 đỉnh, bậc ~8.
+Ô xanh là bên tốt hơn.</div>
+<table class="t1">{V1_TABLE}</table>
+
+<div class="pair">
+<div class="b1 w"><h2 class="lg">Nhận xét từ test</h2>
+<p>Trên baseline nhỏ (20 nút), Bi-UCS chỉ bớt {ro_u['expanded'] - ro_b['expanded']} nút (<b>{ro_b['expanded']} so với {ro_u['expanded']}</b>) nhưng
+<b>UCS nhanh và nhẹ hơn</b>: Bi-UCS chậm ~{vn(r_ro_t, 1)} lần và tốn {vn(r_ro_m, 1)}× bộ nhớ vì phải dựng đồ thị đảo, giữ 2 hàng đợi, 2 bảng g và μ.</p>
+<p>Trên cánh đồng 31×31, Bi-UCS expand <b>{bb['expanded']} so với {bu['expanded']} nút</b> (ít hơn {round((1 - r_exp) * 100)}%), cùng chi phí tối ưu {vn(bu['cost'])},
+nhưng vẫn <b>chậm hơn {vn(r_time, 1)}×</b> và tốn {vn(r_mem, 1)}× bộ nhớ.</p>
+<p>Chỉ ở đồ thị 20.000 đỉnh, số nút giảm {vn(1 / ratio('ucs__stress_02', 'expanded'), 0)}× ({vn(s2_b['expanded'])} so với {vn(s2_u['expanded'])}) mới đủ bù chi phí:
+Bi-UCS <b>nhanh hơn {vn(1 / r20, 1)}×</b>.</p></div>
+<div class="b1 g"><h2 class="lg">Khi nào Bi-UCS có lợi?</h2>
+<p><b>Best case:</b> bản đồ lớn, phân nhánh nhiều, start–goal xa, không có nút cổ chai. Hai vòng sóng nhỏ gặp nhau ở giữa: đồ thị ngẫu nhiên
+3000 nút expand {b2_b['expanded']} so với {b2_u['expanded']} (ít hơn {vn(b2_u['expanded'] / b2_b['expanded'], 1)} lần); 20.000 nút: {vn(s2_b['expanded'])} so với {vn(s2_u['expanded'])}.</p>
+<p><b>Worst case:</b> goal có rất nhiều đường vào (đồ thị có hướng): {vn(w2_b['expanded'])} so với {w2_u['expanded']} nút; chuỗi không phân nhánh:
+{vn(w1_b['expanded'])} so với {vn(w1_u['expanded'])}; bản đồ nhỏ có nút cổ chai (lưới 6×4): {w3_b['expanded']} so với {w3_u['expanded']} nút, chỉ thêm overhead.</p></div>
+</div>
+
+<div class="bar">UCS hợp bản đồ nhỏ hoặc chưa biết goal. Bi-UCS giảm số nút khi bản đồ lớn, biết rõ goal, hai đầu phân nhánh đều — đổi lại tốn bộ nhớ hơn.</div>
+<div class="note1">Số đo: benchmark chung của anh Đức (perf_counter + tracemalloc cùng lượt, median; STRESS 1 lượt; đã gồm dựng đồ thị đảo; cost = Dijkstra oracle).
+Hình lưới vẽ từ ô thật sự được expand. Mint · {date.today():%d/%m/%Y}</div>
+</div></body></html>"""
+
+# =============================================================================
 # 8. Ghi file + render
 # =============================================================================
 a4_html, rp_html = HERE / "a4_ucs_to_biucs.html", HERE / "bao_cao_ucs_biucs.html"
+a4v1_html = HERE / "a4_ucs_to_biucs_v1style.html"
 a4_html.write_text(A4, encoding="utf-8")
 rp_html.write_text(REPORT, encoding="utf-8")
+a4v1_html.write_text(A4_V1, encoding="utf-8")
 
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Google\Chrome\Application\chrome.exe"]
@@ -618,6 +804,7 @@ def render(src, png=None, pdf=None):
 if browser:
     render(a4_html, png=ROOT / "a4 ucs to bi ucs.final.png", pdf=ROOT / "a4 ucs to bi ucs.final.pdf")
     render(rp_html, pdf=ROOT / "bao_cao_ucs_biucs.pdf")
+    render(a4v1_html, png=ROOT / "a4 ucs to bi ucs.final_v1style.png", pdf=ROOT / "a4 ucs to bi ucs.final_v1style.pdf")
     print("Da render PNG/PDF bang", Path(browser).name)
 else:
     print("Khong tim thay Edge/Chrome: mo file HTML va in ra PDF thu cong.")
