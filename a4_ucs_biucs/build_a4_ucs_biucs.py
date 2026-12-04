@@ -11,8 +11,9 @@ Nguon so lieu (mot nguon duy nhat):
   * Chan doan graph dao (chi trong bao cao, ghi ro la phep do phu cua Mint, khong phai benchmark chung).
 
 Chay (tu thu muc goc repo):  python a4_ucs_biucs/build_a4_ucs_biucs.py
-Ket qua (o goc repo): a4 ucs to bi ucs.final.png / .pdf (format v2), a4 ucs to bi ucs.final_v1style.png / .pdf
-(format v1, cung noi dung), bao_cao_ucs_biucs.pdf + cac file HTML trong thu muc nay.
+Code doc tu mint/ (ucs_biucs_benchmark.py, ucs_biucs_testcases.py).
+Ket qua: mint/bao_cao_ucs_biucs.pdf, mint/a4 ucs to bi ucs.final_v1style.png (format v1);
+o goc repo: a4 ucs to bi ucs.final.png / .pdf (format v2), a4 ucs to bi ucs.final_v1style.pdf; HTML trong thu muc nay.
 """
 import gc
 import html
@@ -29,7 +30,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DUC = ROOT / "final_benchmark" / "duc_benchmark"
-sys.path.insert(0, str(ROOT))
+MINT = ROOT / "mint"                                  # code + outcome cua Mint
+sys.path.insert(0, str(MINT))
 
 import ucs_biucs_benchmark as ub                      # noqa: E402
 from ucs_biucs_testcases import build_test_cases, build_scaling_cases, build_correctness_cases  # noqa: E402
@@ -586,8 +588,8 @@ Thiếu một điều kiện (hub nhiều cung vào, chuỗi, bản đồ nhỏ 
 <li>Hướng cải tiến cài đặt (chưa benchmark): dùng lại đồ thị gốc khi đồ thị vô hướng, bỏ đối tượng Node, chọn phía nhỏ hơn theo kích thước hàng đợi.</li></ul>
 
 <h2>10. Tệp và cách chạy lại</h2>
-<ul><li><code>ucs_biucs_benchmark.py</code> — UCS, Bi-UCS (giao diện solve() chung), validate, self-test: <code>python ucs_biucs_benchmark.py --selftest</code></li>
-<li><code>ucs_biucs_testcases.py</code> — bộ test riêng (BASELINE/BEST/WORST/STRESS/CORRECTNESS/SCALING): <code>python ucs_biucs_testcases.py</code></li>
+<ul><li><code>mint/ucs_biucs_benchmark.py</code> — UCS, Bi-UCS (giao diện solve() chung), validate, self-test: <code>python mint/ucs_biucs_benchmark.py --selftest</code></li>
+<li><code>mint/ucs_biucs_testcases.py</code> — bộ test riêng (BASELINE/BEST/WORST/STRESS/CORRECTNESS/SCALING): <code>python mint/ucs_biucs_testcases.py</code></li>
 <li><code>a4_ucs_biucs/build_a4_ucs_biucs.py</code> — dựng tờ A4 và báo cáo này từ results/benchmark.json.</li></ul>
 
 </div></body></html>"""
@@ -803,8 +805,8 @@ def render(src, png=None, pdf=None):
 
 if browser:
     render(a4_html, png=ROOT / "a4 ucs to bi ucs.final.png", pdf=ROOT / "a4 ucs to bi ucs.final.pdf")
-    render(rp_html, pdf=ROOT / "bao_cao_ucs_biucs.pdf")
-    render(a4v1_html, png=ROOT / "a4 ucs to bi ucs.final_v1style.png", pdf=ROOT / "a4 ucs to bi ucs.final_v1style.pdf")
+    render(rp_html, pdf=MINT / "bao_cao_ucs_biucs.pdf")
+    render(a4v1_html, png=MINT / "a4 ucs to bi ucs.final_v1style.png", pdf=ROOT / "a4 ucs to bi ucs.final_v1style.pdf")
     print("Da render PNG/PDF bang", Path(browser).name)
 else:
     print("Khong tim thay Edge/Chrome: mo file HTML va in ra PDF thu cong.")

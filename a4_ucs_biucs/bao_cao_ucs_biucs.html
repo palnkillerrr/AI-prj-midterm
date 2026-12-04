@@ -71,7 +71,7 @@ ul { margin: 5px 0 0; padding-left: 15px; font-size: 9.1px; line-height: 1.45; }
 
 <div class="hdr"><div><h1>BÁO CÁO KẾT QUẢ: UCS → BIDIRECTIONAL UCS</h1>
 <div class="sub">Cặp thuật toán 2/3 · thành viên: Mint · số liệu: benchmark chung của anh Đức (final_benchmark/duc_benchmark/results)</div></div>
-<div class="legend">Baseline: UCS (Lec3 của cô)<br>Cải tiến: Bi-UCS<br>Ngày: 02/12/2026</div></div>
+<div class="legend">Baseline: UCS (Lec3 của cô)<br>Cải tiến: Bi-UCS<br>Ngày: 03/12/2026</div></div>
 
 <h2>1. Câu hỏi cần chứng minh</h2>
 <p>Bi-UCS có <b>cải tiến</b> so với UCS không — cải tiến ở <b>metric nào</b> (expanded, thời gian, bộ nhớ), trong <b>điều kiện nào</b>,
@@ -122,7 +122,7 @@ trước khi sinh con). Chạy lại tái lập <b>đúng 100%</b> cost và expa
 
 <h2>7. Chẩn đoán: vì sao ít node hơn mà vẫn chậm/tốn RAM?</h2>
 <table><tr><th>Test</th><th class="num">Dựng graph đảo (ms)</th><th class="num">Graph đảo (KB)</th><th class="num">Bi-UCS ms</th>
-<th class="num">Bi-UCS KB</th><th class="num">Graph đảo / KB Bi</th><th class="num">UCS ms</th><th class="num">UCS KB</th></tr><tr><td>Cánh đồng mở 31×31, S–G 10 bước</td><td class='num'>3,84</td><td class='num'>246,7</td><td class='num'>4,69</td><td class='num'>275,6</td><td class='num'>90%</td><td class='num'>2,46</td><td class='num'>42,8</td></tr><tr><td>Đồ thị ngẫu nhiên 3000 đỉnh, bậc ~8</td><td class='num'>18,22</td><td class='num'>1.250,7</td><td class='num'>22,58</td><td class='num'>1.358,0</td><td class='num'>92%</td><td class='num'>9,61</td><td class='num'>378,8</td></tr><tr><td>Đồ thị ngẫu nhiên 20 000 đỉnh</td><td class='num'>189,27</td><td class='num'>7.967,4</td><td class='num'>180,92</td><td class='num'>8.374,7</td><td class='num'>95%</td><td class='num'>391,94</td><td class='num'>5.104,1</td></tr><tr><td>Hub có hướng, 3000 cạnh đi vào</td><td class='num'>5,44</td><td class='num'>559,0</td><td class='num'>70,41</td><td class='num'>1.389,9</td><td class='num'>40%</td><td class='num'>0,49</td><td class='num'>11,1</td></tr></table>
+<th class="num">Bi-UCS KB</th><th class="num">Graph đảo / KB Bi</th><th class="num">UCS ms</th><th class="num">UCS KB</th></tr><tr><td>Cánh đồng mở 31×31, S–G 10 bước</td><td class='num'>3,23</td><td class='num'>246,7</td><td class='num'>4,69</td><td class='num'>275,6</td><td class='num'>90%</td><td class='num'>2,46</td><td class='num'>42,8</td></tr><tr><td>Đồ thị ngẫu nhiên 3000 đỉnh, bậc ~8</td><td class='num'>20,87</td><td class='num'>1.250,7</td><td class='num'>22,58</td><td class='num'>1.358,0</td><td class='num'>92%</td><td class='num'>9,61</td><td class='num'>378,8</td></tr><tr><td>Đồ thị ngẫu nhiên 20 000 đỉnh</td><td class='num'>172,88</td><td class='num'>7.967,4</td><td class='num'>180,92</td><td class='num'>8.374,7</td><td class='num'>95%</td><td class='num'>391,94</td><td class='num'>5.104,1</td></tr><tr><td>Hub có hướng, 3000 cạnh đi vào</td><td class='num'>5,05</td><td class='num'>559,0</td><td class='num'>70,41</td><td class='num'>1.389,9</td><td class='num'>40%</td><td class='num'>0,49</td><td class='num'>11,1</td></tr></table>
 <p class="small">Cột “graph đảo” là phép đo phụ của Mint (reverse_graph() riêng, tracemalloc bật, median) — chỉ để giải thích, không thay số benchmark chung.
 Ba cột còn lại lấy từ benchmark chung. Thời gian của hai nguồn không cộng trừ trực tiếp với nhau.</p>
 <p>Phần lớn bộ nhớ đỉnh của Bi-UCS là <b>đồ thị đảo</b> (một bản sao toàn bộ cung), không phải hai hàng đợi. Với đồ thị vô hướng (Romania, lưới
@@ -161,8 +161,8 @@ Thiếu một điều kiện (hub nhiều cung vào, chuỗi, bản đồ nhỏ 
 <li>Hướng cải tiến cài đặt (chưa benchmark): dùng lại đồ thị gốc khi đồ thị vô hướng, bỏ đối tượng Node, chọn phía nhỏ hơn theo kích thước hàng đợi.</li></ul>
 
 <h2>10. Tệp và cách chạy lại</h2>
-<ul><li><code>ucs_biucs_benchmark.py</code> — UCS, Bi-UCS (giao diện solve() chung), validate, self-test: <code>python ucs_biucs_benchmark.py --selftest</code></li>
-<li><code>ucs_biucs_testcases.py</code> — bộ test riêng (BASELINE/BEST/WORST/STRESS/CORRECTNESS/SCALING): <code>python ucs_biucs_testcases.py</code></li>
+<ul><li><code>mint/ucs_biucs_benchmark.py</code> — UCS, Bi-UCS (giao diện solve() chung), validate, self-test: <code>python mint/ucs_biucs_benchmark.py --selftest</code></li>
+<li><code>mint/ucs_biucs_testcases.py</code> — bộ test riêng (BASELINE/BEST/WORST/STRESS/CORRECTNESS/SCALING): <code>python mint/ucs_biucs_testcases.py</code></li>
 <li><code>a4_ucs_biucs/build_a4_ucs_biucs.py</code> — dựng tờ A4 và báo cáo này từ results/benchmark.json.</li></ul>
 
 </div></body></html>
