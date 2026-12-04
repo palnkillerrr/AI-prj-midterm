@@ -33,7 +33,8 @@ KẾT QUẢ BÀN GIAO
   cost/expanded với toàn bộ 108 dòng cũ, hash source và tính toàn vẹn kết quả.
 - results_before_dstarlite/: giữ JSON số liệu bàn giao cũ để truy nguyên;
   không dùng thời gian/bộ nhớ lịch sử để so với lần đo mới.
-- ../bao_cao_3_trang_A4.pdf và HTML chỉnh sửa: đã điền đủ trang thứ ba.
+- ../bao_cao_hoan_chinh.pdf: báo cáo đủ 3 trang A4. Tạo lại PDF và HTML chỉnh
+  sửa bằng: python build_report.py. Giữ PDF ở dạng nhị phân khi sao chép/tải lên.
 
 DỌN TỆP NGÀY 22/10/2026
 Đã xóa results/benchmark_run.log, dynamic_run.log, selftest_run.log vì kết quả
