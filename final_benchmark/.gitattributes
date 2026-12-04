@@ -1,0 +1,2 @@
+# PDFs contain binary font and compressed streams; never normalize line endings.
+*.pdf binary

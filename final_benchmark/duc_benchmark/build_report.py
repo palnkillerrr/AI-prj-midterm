@@ -239,7 +239,7 @@ def build_html(pages):
 
 def main():
     font_setup()
-    c=canvas.Canvas(str(OUT/'bao_cao_3_trang_A4.pdf'),pagesize=(W,H))
+    c=canvas.Canvas(str(OUT/'bao_cao_hoan_chinh.pdf'),pagesize=(W,H))
     c.setTitle('Phân tích nâng cấp thuật toán tìm đường')
     c.setAuthor('Đức và nhóm')
     pages=[]
